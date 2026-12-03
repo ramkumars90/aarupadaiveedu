@@ -347,3 +347,12 @@ details.how ul { margin-top: 10px; }
   .alang-list:not(.expanded)::before, .alang-list:not(.expanded) .dot { display: none; }
   .alang-toggle { display: inline-flex; justify-self: start; align-items: center; gap: 6px; background: none; border: 1px solid var(--maroon); color: var(--maroon); border-radius: 99px; padding: 6px 14px; font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
 }
+
+/* "Did you know?" teasers on temple pages */
+.dyk { background: var(--card); }
+.dyk .dyk-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.dyk .dyk-head [lang="ta"] { color: var(--saffron); font-size: 1rem; }
+.dyk-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dyk-list li { position: relative; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--saffron); border-radius: 8px; padding: 16px 16px 16px 52px; line-height: 1.5; }
+.dyk-list li::before { content: "?"; position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; background: var(--saffron); color: #fff; font-family: var(--display); font-size: 1.05rem; display: grid; place-items: center; }
+.dyk-list b { color: var(--maroon); font-weight: 600; }
