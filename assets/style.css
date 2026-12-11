@@ -167,6 +167,7 @@ footer .emblem svg.vel { width: 16px; height: 56px; }
 .foot-col a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
 .foot-note { font-size: .82rem; }
 .foot-blessing { text-align: center; font-family: var(--display); font-size: 1.05rem; letter-spacing: .06em; color: var(--maroon); padding-top: 16px; border-top: 1px solid var(--line); }
+.foot-credit { text-align: center; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: -14px; }
 @media (max-width: 760px) {
   .foot-grid { grid-template-columns: 1fr 1fr; }
   .foot-about { grid-column: 1 / -1; }
