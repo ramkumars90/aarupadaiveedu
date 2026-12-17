@@ -1,0 +1,15 @@
+// Cloudflare Workers settings for aarupadaiveedu.in.
+// The site is plain HTML, so there is no build step: Cloudflare serves the
+// files in this folder as they are, on every push to main.
+{
+  "name": "aarupadaiveedu",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./",
+    // Show our own 404.html for pages that don't exist (like GitHub Pages did).
+    "not_found_handling": "404-page",
+    // /palani serves palani.html, and /palani.html redirects to /palani,
+    // matching the canonical links and sitemap.
+    "html_handling": "auto-trailing-slash"
+  }
+}
