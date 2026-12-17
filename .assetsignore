@@ -1,0 +1,12 @@
+# Files in the repo that should not be published on the website.
+.git
+.github
+.DS_Store
+**/.DS_Store
+.assetsignore
+wrangler.jsonc
+.wrangler
+CNAME
+README.md
+tools
+node_modules
