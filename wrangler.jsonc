@@ -4,6 +4,9 @@
 {
   "name": "aarupadaiveedu",
   "compatibility_date": "2026-12-17",
+  // Give each pull request its own workers.dev preview link. The live site
+  // stays on aarupadaiveedu.in only (production workers.dev stays off).
+  "preview_urls": true,
   "assets": {
     "directory": "./",
     // Show our own 404.html for pages that don't exist (like GitHub Pages did).
