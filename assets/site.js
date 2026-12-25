@@ -31,12 +31,14 @@
   if (PAGE === "home" && IDS.indexOf(location.hash.slice(1)) >= 0) { location.replace(location.hash.slice(1) + ".html"); return; }
 
   // Abode cards, each with one of Ram's photos
+  // Photos anchored to their top edge, so the gopuram or sign isn't cropped off
+  var THUMB_TOP = { thiruparankundram: 1, thiruchendur: 1, swamimalai: 1, pazhamudircholai: 1 };
   var THUMB = { thiruparankundram: "thiruparankundram-hero", thiruchendur: "tcr-gopuram", palani: "palani-hero",
     swamimalai: "swamimalai-hero", thiruthani: "thiruthani-hero", pazhamudircholai: "pazhamudircholai-hero" };
   var list = document.getElementById("abode-list");
   if (list) list.innerHTML = abodes.map(function (a) {
     return '<a class="abode" href="' + a.id + '.html">' +
-      '<span class="thumb"><img src="img/' + THUMB[a.id] + '-480.webp" alt="" width="480" height="320" loading="lazy" decoding="async">' +
+      '<span class="thumb"><img src="img/' + THUMB[a.id] + '-480.webp" alt=""' + (THUMB_TOP[a.id] ? ' class="top"' : '') + ' width="480" height="320" loading="lazy" decoding="async">' +
       '<span class="num" aria-hidden="true">' + a.n + "</span></span>" +
       '<span class="abode-body">' +
       "<h3>" + a.name + "</h3>" +
