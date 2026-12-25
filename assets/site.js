@@ -30,17 +30,23 @@
   var IDS = ["thiruparankundram", "thiruchendur", "palani", "swamimalai", "thiruthani", "pazhamudircholai"];
   if (PAGE === "home" && IDS.indexOf(location.hash.slice(1)) >= 0) { location.replace(location.hash.slice(1) + ".html"); return; }
 
-  // Abode cards
+  // Abode cards, each with one of Ram's photos
+  // Photos anchored to their top edge, so the gopuram or sign isn't cropped off
+  var THUMB_TOP = { thiruparankundram: 1, thiruchendur: 1, swamimalai: 1, pazhamudircholai: 1 };
+  var THUMB = { thiruparankundram: "thiruparankundram-hero", thiruchendur: "tcr-gopuram", palani: "palani-hero",
+    swamimalai: "swamimalai-hero", thiruthani: "thiruthani-hero", pazhamudircholai: "pazhamudircholai-hero" };
   var list = document.getElementById("abode-list");
   if (list) list.innerHTML = abodes.map(function (a) {
     return '<a class="abode" href="' + a.id + '.html">' +
-      '<span class="num" aria-hidden="true">' + a.n + "</span>" +
+      '<span class="thumb"><img src="img/' + THUMB[a.id] + '-480.webp" alt=""' + (THUMB_TOP[a.id] ? ' class="top"' : '') + ' width="480" height="320" loading="lazy" decoding="async">' +
+      '<span class="num" aria-hidden="true">' + a.n + "</span></span>" +
+      '<span class="abode-body">' +
       "<h3>" + a.name + "</h3>" +
       '<span class="ta" lang="ta">' + a.ta + "</span>" +
       '<span class="place">' + a.place + "</span>" +
-      '<p class="legend">' + a.legend + "</p>" +
-      '<span class="pill ready">Read the guide</span>' +
-      "</a>";
+      '<span class="legend">' + a.legend + "</span>" +
+      '<span class="more">Read the guide <span aria-hidden="true">→</span></span>' +
+      "</span></a>";
   }).join("");
 
   // Map
@@ -109,7 +115,7 @@
     if (mode === "train") t += 0.75;
     return t;
   }
-  function fmtH(h) { var r = Math.max(0.5, Math.round(h * 2) / 2); return (r % 1 ? r.toFixed(1) : r) + " h"; }
+  function fmtH(h) { var r = Math.max(0.5, Math.round(h * 2) / 2); return (r % 1 ? r.toFixed(1) : r) + "\u00a0h"; }
   var MODE_NOW = "car";
   function placeName(p) {
     if (!p.id) return p.name;
@@ -273,7 +279,7 @@
         d.items.forEach(function (it) {
           if (it.type === "travel") {
             var how = it.overnight ? "Overnight train" : (it.km < 40 && p.mode !== "car" ? "Local taxi or bus" : m.verb);
-            lines.push('<div class="meta">' + how + ": " + it.from + " → " + it.to + " · about " + it.km + " km · " + fmtH(it.h) + "</div>");
+            lines.push('<div class="meta">' + how + ": " + it.from + " → " + it.to + "\u00a0· about\u00a0" + it.km + "\u00a0km\u00a0· " + fmtH(it.h) + "</div>");
           } else if (it.type === "arrive") {
             lines.push('<div class="meta">Arrive in ' + it.place + " in the morning.</div>");
           } else {
@@ -360,6 +366,42 @@
   });
 
 
+  // Sticky "On this page" bar: highlight the section in view
+  var jumpBtns = [].slice.call(document.querySelectorAll(".jump-bar [data-jump]"));
+  if (jumpBtns.length && "IntersectionObserver" in window) {
+    var seen = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+      var cur = null;
+      jumpBtns.forEach(function (b) { if (!cur && seen[b.getAttribute("data-jump")]) cur = b; });
+      jumpBtns.forEach(function (b) {
+        if (b === cur) {
+          b.setAttribute("aria-current", "true");
+          var bar = b.parentNode, l = b.offsetLeft, r = l + b.offsetWidth;
+          if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = l - 16;
+        } else b.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-70px 0px -55% 0px" });
+    jumpBtns.forEach(function (b) { var t = document.getElementById(b.getAttribute("data-jump")); if (t) io.observe(t); });
+  }
+
+  // Abode switcher: bring the current abode into view on narrow screens
+  var sw = document.querySelector(".abode-switch"), swCur = sw && sw.querySelector('[aria-current="page"]');
+  if (sw && swCur && swCur.offsetLeft + swCur.offsetWidth > sw.clientWidth) sw.scrollLeft = swCur.offsetLeft - 48;
+
+  // Back to top, on long pages
+  if (document.documentElement.scrollHeight > window.innerHeight * 3) {
+    document.body.insertAdjacentHTML("beforeend", '<button type="button" class="to-top" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5l7 7-1.4 1.4L13 8.8V20h-2V8.8l-4.6 4.6L5 12z"/></svg></button>');
+    var topBtn = document.querySelector(".to-top"), ticking = false;
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    window.addEventListener("scroll", function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { topBtn.hidden = window.scrollY < window.innerHeight * 1.5; ticking = false; });
+    }, { passive: true });
+  }
+
   // ---------- Open now ----------
   // Usual daily hours (India time), kept in step with the timings on each temple page.
   var HOURS = {
@@ -372,7 +414,7 @@
   };
   var LAST_ENTRY = { thiruchendur: "19:30" }; // free queue entry stops before the doors close
   function mins(t) { var p = t.split(":"); return +p[0] * 60 + +p[1]; }
-  function clock(m) { var h = Math.floor(m / 60) % 24, mm = m % 60, ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; return h + ":" + (mm < 10 ? "0" : "") + mm + " " + ap; }
+  function clock(m) { var h = Math.floor(m / 60) % 24, mm = m % 60, ap = h < 12 ? "AM" : "PM"; h = h % 12 || 12; return h + ":" + (mm < 10 ? "0" : "") + mm + "\u00a0" + ap; }
   function openStatus(id) {
     var ist = new Date(Date.now() + 330 * 60000), now = ist.getUTCHours() * 60 + ist.getUTCMinutes(), slots = HOURS[id];
     for (var i = 0; i < slots.length; i++) {
@@ -386,11 +428,12 @@
         return { cls: "open", text: "Open now · closes " + clock(c) + next };
       }
     }
-    return { cls: "closed", text: "Closed now · opens " + clock(mins(slots[0][0])) + " tomorrow" };
+    return { cls: "closed", text: "Closed now · opens " + clock(mins(slots[0][0])) + "\u00a0tomorrow" };
   }
   function showStatus() {
     document.querySelectorAll("[data-status]").forEach(function (el) {
       var st = openStatus(el.getAttribute("data-status"));
+      st.text = st.text.replace(/(opens|closes|reopens) /g, "$1\u00a0").replace(/ ·/g, "\u00a0·");
       el.className = el.className.replace(/\b(open|soon|closed)\b/g, "").trim() + " " + st.cls;
       el.textContent = st.text;
     });
